@@ -90,6 +90,8 @@ h2{font-size:clamp(27px,4vw,40px);font-weight:normal;margin:0 0 12px;text-shadow
   .letter{margin-top:10px}
   .item-note{align-items:flex-start}
 }
+ .item-art{width:min(190px,42vw);height:140px;object-fit:contain;filter:drop-shadow(0 8px 8px #000b);transform:rotate(-8deg)}.contents{flex-direction:row;justify-content:space-evenly}.contents:after{content:"";width:55px;height:85px;background:linear-gradient(135deg,#fff1d3,#c6a67c);box-shadow:2px 5px 8px #0008;transform:rotate(8deg)}.item-name{font-size:12px;max-width:90px}#musicRetry[hidden]{display:none}@media(max-width:680px){.item-art{height:100px}.contents:after{width:35px;height:60px}} 
+.overhead-scene{perspective:1200px;min-height:440px}.open-box{transform-style:preserve-3d;transform:rotateX(8deg) rotateZ(-2deg);box-shadow:0 25px 0 color-mix(in srgb,var(--paper),black 35%),0 48px 45px #000b}.open-box:before{inset:0;background:linear-gradient(140deg,#2c2020,#100c0c);box-shadow:inset 0 0 25px #000}.box-lid{transform-style:preserve-3d;background:linear-gradient(135deg,#ffffff22,transparent 55%,#0004),var(--paper);border:0;box-shadow:0 15px 0 color-mix(in srgb,var(--paper),black 35%),0 24px 28px #0008;backface-visibility:hidden}.box-lid:before,.box-lid:after{box-shadow:inset 0 2px 6px #ffffff66,inset 0 -3px 6px #0005}.opening.unwrapped .box-lid{transform:translate(78%,-45%) rotateX(38deg) rotateZ(18deg);pointer-events:none}.box-ribbon-v,.box-ribbon-h{opacity:0}.box-lid span:after{content:"";position:absolute;left:35%;top:-65px;width:42px;height:34px;border:7px solid var(--ribbon);border-radius:70% 20%;box-shadow:inset 0 0 8px #fff6;transform:rotate(-25deg)}.contents{inset:20px;gap:6px;overflow:visible}.item-art{width:55%;height:68%;object-fit:contain;filter:drop-shadow(8px 12px 6px #000a);transform:rotate(-8deg)}.item-name{font-size:11px;max-width:100%;text-align:center}.contents:after{display:none}.paper-mini{position:absolute;right:2%;bottom:3%;width:23%;height:52%;border:1px solid #9c7854;background:repeating-linear-gradient(0deg,#ead8b4,#f8ebd0 4px);color:#794d42;box-shadow:3px 7px 10px #0008;transform:rotate(9deg);font:20px Georgia;cursor:pointer}.paper-mini:before{content:"❦";position:absolute;top:3px;left:5px;font-size:12px}.paper-mini small{display:block;font:10px Georgia;margin-top:12px}.letter{display:none!important;position:relative;max-width:540px;background:repeating-linear-gradient(0deg,#f3e5c7,#f8ebd0 4px);border:1px solid #a87d51;outline:1px solid #e1c99b;outline-offset:-10px;padding:35px;color:#4d3327}.letter.visible{display:block!important}.letter:before,.letter:after{content:"❦ ─── ❦";display:block;text-align:center;color:#95694b;font-size:20px}.letter:after{margin-top:20px}.letter-copy{font-family:Georgia,serif}.letter-photo{max-height:300px;object-fit:cover}.letter .signature{margin-top:25px}@media(max-width:680px){.overhead-scene{min-height:340px}.open-box{height:250px}.letter{padding:26px 20px}.item-art{height:65%}.paper-mini{font-size:14px}.paper-mini small{font-size:8px}}
 </style>
 </head>
 <body>
@@ -126,13 +128,13 @@ h2{font-size:clamp(27px,4vw,40px);font-weight:normal;margin:0 0 12px;text-shadow
       <div class="box-ribbon-v"></div>
       <div class="box-ribbon-h"></div>
       <div class="contents">
-        <div class="item-art" id="itemArt"></div>
-        <div class="item-name" id="itemName"></div>
+        <img class="item-art" id="itemArt" alt="">
+        <div class="item-name" id="itemName"></div><button type="button" class="paper-mini" onclick="showLetter()" aria-label="Прочитать письмо">✧<small>Открой письмо</small></button>
       </div>
       <button type="button" class="box-lid" onclick="unwrap()" aria-label="Открыть подарок"><span>для тебя ✧</span></button>
     </div>
   </div>
-  <div class="edge-gifts" id="edgeGifts"></div>
+  <button class="btn secondary" id="musicRetry" hidden onclick="audio.play().then(()=>{document.getElementById('musicRetry').hidden=true;}).catch(()=>{document.getElementById('openingSub').textContent='Музыка не загрузилась.';})">♪ Включить музыку</button><div class="edge-gifts" id="edgeGifts"></div>
   <article class="letter" id="letter"></article>
   <button class="btn secondary back" onclick="backToGifts()">← К остальным подаркам</button>
 </section>
@@ -143,16 +145,16 @@ h2{font-size:clamp(27px,4vw,40px);font-weight:normal;margin:0 0 12px;text-shadow
 <script>
 const gifts = [
   {
-    id:"auren", name:"Аурен", color:"#294b70", ribbon:"#d8e6f4",
+    id:"auren", itemImage:"assets/images/auren-item.png", name:"Аурен", color:"#294b70", ribbon:"#d8e6f4",
     photo:"assets/images/auren-blue-night.webp",
     audio:"assets/audio/auren-laskovyi-zver.mp3",
-    letter:`Нечто между красивым беспорядком и идеально выстроенной картиной. Взгляд, в котором хочется искать настроение, жесты, которые запоминаются совершенно случайно, и присутствие, способное изменить атмосферу даже самого обычного дня.
+    letter:`Есть люди, в которых удивительным образом сочетаются тишина и нечто необъяснимо тревожное. Будто за спокойным взглядом скрывается целая история, наполненная событиями, о которых никто не узнает. В них хочется разглядывать детали, искать скрытые смыслы и подолгу задерживаться в собственных догадках.
 
-Есть особенная эстетика в людях, которых невозможно описать одним словом. Сегодня — лёгкость и ирония, завтра — задумчивость и едва уловимая меланхолия. И каждый раз кажется, будто перед тобой открывается совершенно новая сторона знакомого человека.`,
+Нечто хрупкое, почти невесомое, соседствует с тёмными мыслями и упрямым характером. И, пожалуй, именно этот контраст делает образ таким запоминающимся. Как тихий вечер, после которого ещё долго не получается уснуть.`,
     item:"Книга «Кладбище домашних животных»", art:"📖", itemShort:"Книга"
   },
   {
-    id:"kiram", name:"Кирам", color:"#8d3446", ribbon:"#e9cf9a",
+    id:"kiram", itemImage:"assets/images/kiram-item.png", name:"Кирам", color:"#8d3446", ribbon:"#e9cf9a",
     photo:"assets/images/kiram-roses.jpg",
     audio:"assets/audio/kiram-klyukva.mp3",
     letter:`Нечто между красивым беспорядком и идеально выстроенной картиной. Взгляд, в котором хочется искать настроение, жесты, которые запоминаются совершенно случайно, и присутствие, способное изменить атмосферу даже самого обычного дня.
@@ -161,7 +163,7 @@ const gifts = [
     item:"Пионы и лилии", art:"💐", itemShort:"Букет"
   },
   {
-    id:"adam", name:"Адам", color:"#332b32", ribbon:"#d8b8a0",
+    id:"adam", itemImage:"assets/images/adam-item.png", name:"Адам", color:"#332b32", ribbon:"#d8b8a0",
     photo:"assets/images/adam-camera.jpg",
     audio:"assets/audio/adam-meddle-about.mp3",
     letter:`Глубокие оттенки, приглушённый свет и едва заметная грусть, которую не хочется прогонять. В этом образе есть что-то кинематографичное: будто случайно оказался внутри сцены, где всё имеет значение — даже молчание, даже мимолётный взгляд, даже незначительная деталь на краю кадра.
@@ -170,7 +172,7 @@ const gifts = [
     item:"Фигурки Дина и Сэма Винчестеров", art:"🧍‍♂️🧍‍♂️", itemShort:"Две фигурки"
   },
   {
-    id:"phobos", name:"Фобос", color:"#31533e", ribbon:"#d8c99a",
+    id:"phobos", itemImage:"assets/images/phobos-item.png", name:"Фобос", color:"#31533e", ribbon:"#d8c99a",
     photo:"assets/images/phobos-motorcycle.jpg",
     audio:"assets/audio/phobos-altitude.mp3",
     letter:`Холодный ночной воздух, далёкие огни и ощущение, будто весь мир на несколько мгновений остался где-то позади. Есть в этом образе что-то свободное, немного дерзкое и совершенно неуловимое. Никаких лишних объяснений, только собственный ритм и желание двигаться дальше.
@@ -196,7 +198,7 @@ function renderGifts() {
 
 function stopGiftMusic() {
   audio.pause();
-  audio.currentTime = 0;
+  if(Number.isFinite(audio.duration)) audio.currentTime = 0;
   audio.removeAttribute("src");
   audio.load();
 }
@@ -230,6 +232,7 @@ function goHome() {
 
 function openGift(i) {
   current = i;
+  $("musicRetry").hidden=true;
   const g = gifts[i];
   document.body.classList.add("overhead");
   $("gifts").style.display = "none";
@@ -240,16 +243,18 @@ function openGift(i) {
   $("openingSub").textContent = "Сначала развяжи ленту...";
   $("openBox").style.setProperty("--paper",g.color);
   $("openBox").style.setProperty("--ribbon",g.ribbon);
-  $("itemArt").textContent = g.art;
+  $("itemArt").src = g.itemImage; $("itemArt").alt = g.item;
   $("itemName").textContent = g.itemShort;
-  $("letter").innerHTML = "";
+  $("letter").innerHTML = ""; $("letter").classList.remove("visible");
   $("edgeGifts").innerHTML = gifts.map((x,j) => `<span class="edge-gift ${j===i?"active":""}">${x.name}</span>`).join("");
-  playGiftMusic(g);
+  stopGiftMusic(); audio.src = g.audio; audio.preload = "auto"; audio.load();
 }
 
 function unwrap() {
   const g = gifts[current];
+  if ($("opening").classList.contains("unwrapped")) return;
   $("opening").classList.add("unwrapped");
+  audio.play().catch(()=>{ $("openingSub").textContent="Нажми «Включить музыку»."; $("musicRetry").hidden=false; });
   $("openingSub").textContent = "Твой маленький подарок уже ждёт внутри.";
   const img = document.createElement("img");
   img.className = "letter-photo";
@@ -260,18 +265,19 @@ function unwrap() {
   copy.textContent = g.letter;
   const item = document.createElement("div");
   item.className = "item-note";
-  item.innerHTML = `<div class="item-note-art">${g.art}</div><div><small>МАЛЕНЬКАЯ ВЕЩИЦА ВНУТРИ</small>${g.item}</div>`;
+  item.innerHTML = `<div class="item-note-art"></div><div><small>МАЛЕНЬКАЯ ВЕЩИЦА ВНУТРИ</small>${g.item}</div>`;
   const final = document.createElement("p");
   final.className = "signature";
   final.textContent = "Пройдём вместе в 2027 год?";
   $("letter").replaceChildren(img,copy,item,final);
 }
 
+function showLetter(){ $("letter").classList.add("visible"); $("letter").scrollIntoView({behavior:"smooth",block:"start"}); }
 function backToGifts() {
   stopGiftMusic();
   document.body.classList.remove("overhead");
   $("opening").style.display = "none";
-  $("opening").classList.remove("unwrapped");
+  $("opening").classList.remove("unwrapped"); $("letter").classList.remove("visible");
   $("gifts").style.display = "block";
 }
 
